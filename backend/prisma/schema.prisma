@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id              Int       @id @default(autoincrement())
+  email           String    @unique
+  level           String
+  goal            String
+  equipmentAccess String[]
+  createdAt       DateTime  @default(now())
+  routines        Routine[]
+}
+
+model Routine {
+  id        Int              @id @default(autoincrement())
+  userId    Int
+  name      String
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id])
+  exercises RoutineExercise[]
+}
+
+model RoutineExercise {
+  id          Int     @id @default(autoincrement())
+  routineId   Int
+  exerciseId  String
+  sets        Int
+  reps        Int
+  restSeconds Int
+  position    Int
+  routine     Routine @relation(fields: [routineId], references: [id], onDelete: Cascade)
+}
