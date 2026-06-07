@@ -1,7 +1,5 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
-
 ## What this app is
 
 Full-stack gym routine app. The backend proxies the ExerciseDB catalog (RapidAPI) and generates personalised workout routines from a user profile. The frontend consumes only the backend — never ExerciseDB directly.
@@ -116,24 +114,8 @@ src/
     RecommendationPage.tsx  # generate → preview → save as routine
 ```
 
-## Environment variables
 
-**Backend** (`backend/.env`):
-```
-PORT=3000
-DATABASE_URL=postgresql://user:pass@localhost:5432/gym_app
-RAPIDAPI_KEY=...
-RAPIDAPI_HOST=exercisedb.p.rapidapi.com
-CORS_ORIGIN=http://localhost:5173
-```
 
-**Frontend** (`frontend/.env`):
-```
-VITE_API_URL=http://localhost:3000/api
-```
+ ## deploy
 
-## Deferred (not yet implemented)
-
-- 24h in-memory cache for `/exercises/body-parts`, `/exercises/equipment`, `/exercises/targets`
-- Backend integration tests (Jest + supertest)
-- Auth (adding it only requires replacing `src/middleware/currentUser.js`)
+ Do not pushed nothing to githut repo without autorization
