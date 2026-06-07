@@ -2,13 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Current state
-
-This repository is **pre-implementation**. The only file is `project-scope.md`, the authoritative spec for a gym routine app to be built. No code, `package.json`, or git history exists yet. When implementing, follow the build order in `project-scope.md` and keep that document and this file in sync as decisions are made.
-
 ## What this app is
 
-Full-stack gym routine app. The backend serves an exercise catalog **proxied from ExerciseDB (RapidAPI)** and generates personalised workout routines from a user profile. The frontend consumes only the backend.
+Full-stack gym routine app. The backend proxies the ExerciseDB catalog (RapidAPI) and generates personalised workout routines from a user profile. The frontend consumes only the backend — never ExerciseDB directly.
 
 ```
 Frontend ⇄ Backend API ⇄ PostgreSQL (users, routines, routine_exercises)
@@ -16,55 +12,128 @@ Frontend ⇄ Backend API ⇄ PostgreSQL (users, routines, routine_exercises)
             ExerciseDB API (RapidAPI)
 ```
 
-## Non-negotiable rules
+## Running the app
 
-- **The RapidAPI key lives only on the backend.** The frontend never calls ExerciseDB directly. Every exercise list, detail, and GIF flows through `/api/exercises*`.
-- **The key must never appear in the frontend or in git history.** Treat the key currently in shared docs as leaked — rotate before use.
-- **Single-user MVP, but multi-user-shaped.** One demo user is seeded (`id = 1`). A `currentUser` middleware sets `req.userId = 1` for every handler. Schema and routes are already designed for multi-user — when auth is added, **only the middleware changes**. Do not hardcode `userId = 1` anywhere except that middleware.
+```bash
+# Backend (http://localhost:3000)
+cd backend
+npm run dev
 
-## Architecture notes that span files
+# Frontend (http://localhost:5173)
+cd frontend
+npm run dev
+```
 
-- **ExerciseDB is the source of truth for reference data.** `exercise_id` in the DB is a text id from ExerciseDB, not a local integer. Body-parts / equipment / targets lists are slow-changing and served from a **24h in-memory cache**; upstream failures map to **502**.
-- **`equipment_access` validation is dynamic.** Valid values for the `equipment_access[]` enum are whatever `/exercises/equipment` returns — not a hardcoded list.
-- **Recommendations generate but never persist.** `POST /recommendations` returns a generated routine for preview/re-roll; the frontend saves it via a separate `POST /routines`. Missing fields in the request fall back to the user's profile. If the equipment filter empties the candidate pool → **422**.
-- **Nested exercise routes use the row id, not the ExerciseDB id.** In `/routines/:id/exercises/:exerciseRowId`, `:exerciseRowId` is `routine_exercises.id`. Always verify the routine belongs to the current user (404 otherwise).
-- **`routine_exercises` cascades** on routine delete (`ON DELETE CASCADE`).
-
-## Error and status conventions
-
-- Status codes: `200` ok · `201` created · `204` deleted · `400` bad input · `404` missing · `422` can't generate · `502` ExerciseDB failed.
-- All errors share one shape via a single `errorHandler` middleware: `{ "error": "code", "message": "human readable" }`.
-- Validation enums: `level` = beginner|intermediate|advanced; `goal` = strength|hypertrophy|endurance|weight_loss.
-
-## Recommendation rules (the differentiating logic)
-
-By **level** → exercises/session + sets: beginner 4–6 / 2–3; intermediate 6–8 / 3–4; advanced 8–10 / 4–5.
-By **goal** → reps + rest: strength 3–5 / 120–180s; hypertrophy 8–12 / 60–90s; endurance 15–20 / 30–45s; weight_loss 12–15 / 30–45s (prefer compound). Filter candidates by `equipment_access` first.
+**First-time setup (backend):**
+```bash
+cd backend
+cp .env.example .env   # fill in DATABASE_URL and RAPIDAPI_KEY
+npm run db:migrate     # creates the 3 tables
+npm run db:seed        # inserts demo user id=1
+npm run dev
+```
 
 ## Stack
 
-- **Backend**: Node.js + Express, PostgreSQL + Prisma (or raw `pg`), zod (validation), axios (ExerciseDB), dotenv, cors.
-- **Frontend**: React + TypeScript, Vite, Tailwind CSS, React Router, TanStack Query (server state for `/api/*`), axios/fetch. zod schemas shared with the backend where practical.
+**Backend** — `backend/`
+- Node.js + Express 5 (ESM, `"type": "module"`)
+- PostgreSQL + Prisma 7 (`prisma-client-js` generator → `node_modules/@prisma/client`)
+- Prisma 7 requires a driver adapter: `PrismaPg` from `@prisma/adapter-pg` passed to `PrismaClient({ adapter })`. The datasource `url` is NOT in `schema.prisma` — it is in `prisma.config.ts` (CLI) and via `process.env.DATABASE_URL` in `src/db/client.js` (runtime).
+- zod v4 (validation), axios (ExerciseDB proxy), dotenv, cors
 
-## Layout (monorepo: `/backend` and `/frontend`)
+**Frontend** — `frontend/`
+- React 19 + TypeScript, Vite, Tailwind CSS v4 (via `@tailwindcss/vite` plugin — no `tailwind.config` file)
+- React Router v7, TanStack Query v5, axios
 
-See `project-scope.md` for the full intended file tree and the complete endpoint list. Key directories:
-- Backend: `src/routes`, `src/controllers`, `src/services` (`exerciseDb.service.js`, `recommendation.service.js`), `src/middleware` (`errorHandler`, `currentUser`, `validate`).
-- Frontend: `src/api` (typed wrappers per resource), `src/hooks` (TanStack Query), `src/pages`, `src/components`, `src/lib`.
+## Key architecture rules
 
-## Environment
+- **RapidAPI key lives only on the backend.** The frontend never calls ExerciseDB. `.env` is gitignored; only `.env.example` is committed.
+- **Single-user MVP, multi-user-shaped.** Demo user `id=1` is seeded. `src/middleware/currentUser.js` sets `req.userId = 1` — this is the **only** place the id is hardcoded. When auth is added, only this middleware changes.
+- **`exercise_id` is ExerciseDB's text id**, not a local integer (e.g. `"0001"`).
+- **Nested exercise routes use `routine_exercises.id`** (the row id), not the ExerciseDB id. `DELETE /routines/:id/exercises/:exerciseRowId` — always verify the parent routine belongs to `req.userId` (404 otherwise).
+- **`routine_exercises` cascades** on routine delete (`onDelete: Cascade` in schema).
+- **Recommendations never persist.** `POST /recommendations` generates and returns a routine; the frontend saves it via a separate `POST /routines`.
+- **All exercises are returned without a limit** (`limit=0` passed to ExerciseDB). Do not re-add a default limit to `listExercises`.
+- **Express 5 catches async errors natively** — no `asyncHandler` wrapper needed on route handlers.
 
-Never commit `.env`; ship `.env.example` per package.
-- Backend: `PORT`, `DATABASE_URL`, `RAPIDAPI_KEY`, `RAPIDAPI_HOST=exercisedb.p.rapidapi.com`, `CORS_ORIGIN=http://localhost:5173`.
-- Frontend: `VITE_API_URL=http://localhost:3000/api`.
+## Error conventions
 
-## Build & test commands
+All errors: `{ "error": "code", "message": "human readable" }` via `src/middleware/errorHandler.js`.
 
-No tooling is set up yet. As packages are scaffolded, record the actual scripts here. Expected once built:
-- Backend dev server: `npm run dev` in `/backend` (Express on `PORT`, default 3000).
-- Frontend dev server: `npm run dev` in `/frontend` (Vite on 5173).
-- Tests: ≥1 integration test per backend resource (happy path + one error). Record the runner and single-test invocation here once chosen.
+| Status | When |
+|---|---|
+| 400 | Bad input / validation failure |
+| 404 | Resource not found or doesn't belong to user |
+| 422 | Can't generate (empty equipment pool) |
+| 502 | ExerciseDB upstream failed |
 
-## Definition of done
+Error helpers in `src/utils/errors.js`: `badRequest`, `notFound`, `unprocessable`, `badGateway`.
 
-Every documented endpoint returns its documented status codes; RapidAPI key absent from frontend and git history; full user flow works end-to-end (view → update profile → browse exercises → build routine → generate recommendation → save); ≥1 integration test per backend resource; a README per package taking a contributor from clone to running app in <5 minutes.
+## Recommendation logic (`src/services/recommendation.service.js`)
+
+By **level** → exercise count + sets: beginner 4–6/2–3 · intermediate 6–8/3–4 · advanced 8–10/4–5.
+By **goal** → reps + rest: strength 3–5/120–180s · hypertrophy 8–12/60–90s · endurance 15–20/30–45s · weight_loss 12–15/30–45s (prefers compound). Candidates filtered by `equipment_access`; empty pool → 422.
+
+## Backend file map
+
+```
+src/
+  server.js                  # app.listen
+  app.js                     # Express setup, all routes mounted, errorHandler last
+  config/env.js              # zod-validated env vars (fail-fast on missing)
+  db/client.js               # singleton PrismaClient with PrismaPg adapter
+  middleware/
+    currentUser.js           # sets req.userId = 1
+    errorHandler.js          # single error shape
+    validate.js              # validateBody(schema) / validateQuery(schema)
+  utils/errors.js            # AppError + helpers
+  lib/schemas.js             # zod schemas (enums, profile patch, routine, recommendation)
+  routes/                    # thin — just mounts controllers
+  controllers/               # request/response logic
+  services/
+    exerciseDb.service.js    # axios client to ExerciseDB; all upstream errors → 502
+    recommendation.service.js
+prisma/
+  schema.prisma              # User, Routine, RoutineExercise models
+  seed.js                    # upserts demo user id=1
+  prisma.config.ts           # Prisma 7 CLI config (datasource URL for migrations)
+```
+
+## Frontend file map
+
+```
+src/
+  main.tsx        # BrowserRouter + QueryClientProvider
+  App.tsx         # nav + Routes
+  api/            # typed axios wrappers (client.ts, exercises.ts, routines.ts, profile.ts, recommendations.ts)
+  types/index.ts  # shared TS types (User, Exercise, Routine, Recommendation, …)
+  hooks/          # TanStack Query hooks (useExercises, useProfile, useRoutines, useRecommendation, …)
+  pages/
+    ExercisesPage.tsx       # filter + grid + detail modal (instructions, secondary muscles)
+    ProfilePage.tsx         # level/goal/equipment editor
+    RoutinesPage.tsx        # list + create + delete
+    RoutineEditorPage.tsx   # add/remove exercises with inline picker
+    RecommendationPage.tsx  # generate → preview → save as routine
+```
+
+## Environment variables
+
+**Backend** (`backend/.env`):
+```
+PORT=3000
+DATABASE_URL=postgresql://user:pass@localhost:5432/gym_app
+RAPIDAPI_KEY=...
+RAPIDAPI_HOST=exercisedb.p.rapidapi.com
+CORS_ORIGIN=http://localhost:5173
+```
+
+**Frontend** (`frontend/.env`):
+```
+VITE_API_URL=http://localhost:3000/api
+```
+
+## Deferred (not yet implemented)
+
+- 24h in-memory cache for `/exercises/body-parts`, `/exercises/equipment`, `/exercises/targets`
+- Backend integration tests (Jest + supertest)
+- Auth (adding it only requires replacing `src/middleware/currentUser.js`)
