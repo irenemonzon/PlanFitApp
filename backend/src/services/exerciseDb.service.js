@@ -29,11 +29,16 @@ export async function listExercises({ bodyPart, equipment, target, search, limit
     else if (target) url = `/exercises/target/${encodeURIComponent(target)}`;
 
     const { data } = await client.get(url, { params: { limit, offset } });
+
+    let results = data;
+    if (bodyPart) results = results.filter((e) => e.bodyPart === bodyPart);
+    if (equipment) results = results.filter((e) => e.equipment === equipment);
+    if (target) results = results.filter((e) => e.target === target);
     if (search) {
       const q = search.toLowerCase();
-      return data.filter((e) => e.name.toLowerCase().includes(q));
+      results = results.filter((e) => e.name.toLowerCase().includes(q));
     }
-    return data;
+    return results;
   });
 }
 
