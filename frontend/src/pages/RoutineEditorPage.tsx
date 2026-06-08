@@ -2,6 +2,9 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useRoutine, useDeleteExercise, useAddExercise } from '../hooks/useRoutines';
 import { useExercises, useBodyParts, useEquipment } from '../hooks/useExercises';
+import { RoutineExerciseEntryCard } from '../components/RoutineExerciseEntryCard';
+import { ExercisePickerCard } from '../components/ExercisePickerCard';
+import type { Exercise } from '../types';
 
 export default function RoutineEditorPage() {
   const { id } = useParams<{ id: string }>();
@@ -42,16 +45,10 @@ export default function RoutineEditorPage() {
       <p className="text-sm text-gray-500 mb-6">{routine.exercises.length} exercise{routine.exercises.length !== 1 ? 's' : ''}</p>
 
       {/* Exercise list */}
-      <ul className="space-y-3 mb-6">
-        {routine.exercises.length === 0 && <p className="text-gray-500">No exercises yet. Add some below.</p>}
+      {routine.exercises.length === 0 && <p className="text-gray-500 mb-6">No exercises yet. Add some below.</p>}
+      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6">
         {routine.exercises.map((ex) => (
-          <li key={ex.id} className="border rounded-xl p-4 flex items-center justify-between">
-            <div>
-              <p className="font-medium text-sm">{ex.exerciseId}</p>
-              <p className="text-xs text-gray-500">{ex.sets} sets · {ex.reps} reps · {ex.restSeconds}s rest</p>
-            </div>
-            <button onClick={() => deleteExercise.mutate(ex.id)} className="text-sm text-red-500 hover:underline">Remove</button>
-          </li>
+          <RoutineExerciseEntryCard key={ex.id} exercise={ex} onRemove={() => deleteExercise.mutate(ex.id)} />
         ))}
       </ul>
 
@@ -76,17 +73,11 @@ export default function RoutineEditorPage() {
               {equipmentList.map((e) => <option key={e} value={e}>{e}</option>)}
             </select>
           </div>
-          <ul className="space-y-2 max-h-64 overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[32rem] overflow-y-auto">
             {exercises.map((ex) => (
-              <li key={ex.id} className="flex items-center justify-between text-sm border-b pb-2">
-                <div>
-                  <span className="font-medium capitalize">{ex.name}</span>
-                  <span className="text-gray-400 ml-2 capitalize">{ex.bodyPart} · {ex.equipment}</span>
-                </div>
-                <button onClick={() => handleAdd(ex.id)} className="text-indigo-600 hover:underline text-xs">Add</button>
-              </li>
+              <ExercisePickerCard key={ex.id} exercise={ex} onAdd={(exercise: Exercise) => handleAdd(exercise.id)} />
             ))}
-          </ul>
+          </div>
         </div>
       )}
     </div>

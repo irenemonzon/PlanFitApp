@@ -8,6 +8,14 @@ export function useExercises(filters: ExerciseFilters) {
   });
 }
 
+export function useExercise(id: string) {
+  return useQuery({
+    queryKey: ['exercises', id],
+    queryFn: () => exercisesApi.getById(id),
+    staleTime: 24 * 60 * 60 * 1000,
+  });
+}
+
 export function useBodyParts() {
   return useQuery({
     queryKey: ['body-parts'],
