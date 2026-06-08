@@ -63,6 +63,33 @@ router.get('/targets', ctrl.getTargets);
 
 /**
  * @swagger
+ * /exercises/{id}/image:
+ *   get:
+ *     summary: Get an exercise's demo image
+ *     description: Returns the demonstration image (an animated GIF) for one exercise, fetched from ExerciseDB and proxied through this backend so the API key stays private. Use this as the "src" of an <img> tag.
+ *     tags: [Exercises]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema: { type: string, example: '0001' }
+ *         description: ExerciseDB's id for the exercise.
+ *       - in: query
+ *         name: resolution
+ *         schema: { type: integer, example: 180 }
+ *         description: How big the image should be, in pixels (e.g. 180, 360, 720). Defaults to a small size.
+ *     responses:
+ *       200:
+ *         description: The image, as binary GIF data.
+ *         content:
+ *           image/gif:
+ *             schema: { type: string, format: binary }
+ *       502: { $ref: '#/components/responses/BadGateway' }
+ */
+router.get('/:id/image', ctrl.getExerciseImage);
+
+/**
+ * @swagger
  * /exercises/{id}:
  *   get:
  *     summary: Get one exercise

@@ -70,10 +70,12 @@ export async function getTargetList() {
   });
 }
 
-export async function getExerciseGifUrl(id) {
+export async function getExerciseImage(id, resolution = 180) {
   return call(async () => {
-    const { data: exercise } = await client.get(`/exercises/exercise/${id}`);
-    if (!exercise?.gifUrl) throw badGateway('No GIF available for this exercise');
-    return exercise.gifUrl;
+    const response = await client.get('/image', {
+      params: { exerciseId: id, resolution },
+      responseType: 'arraybuffer',
+    });
+    return { data: response.data, contentType: response.headers['content-type'] };
   });
 }

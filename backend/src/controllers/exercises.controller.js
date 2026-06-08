@@ -13,6 +13,13 @@ export async function getExercise(req, res) {
   res.json(exercise);
 }
 
+export async function getExerciseImage(req, res) {
+  const resolution = req.query.resolution ? Number(req.query.resolution) : undefined;
+  const { data, contentType } = await exerciseDb.getExerciseImage(req.params.id, resolution);
+  res.set('Content-Type', contentType);
+  res.send(data);
+}
+
 export async function getBodyParts(req, res) {
   const data = await exerciseDb.getBodyParts();
   res.json(data);

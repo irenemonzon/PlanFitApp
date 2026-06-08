@@ -1,3 +1,4 @@
+import { exercisesApi } from '../api/exercises';
 import type { Exercise } from '../types';
 import { Badge } from './Badge';
 
@@ -11,6 +12,11 @@ export function ExerciseModal({ exercise, onClose }: { exercise: Exercise; onClo
         className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
+        <img
+          src={exercisesApi.getImageUrl(exercise.id, 360)}
+          alt={exercise.name}
+          className="w-full h-56 object-cover bg-gray-100 rounded-t-2xl"
+        />
         <div className="p-6">
           {/* Header */}
           <div className="flex items-start justify-between mb-4">

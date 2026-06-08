@@ -17,6 +17,9 @@ export const exercisesApi = {
   getById: (id: string) =>
     client.get<Exercise>(`/exercises/${id}`).then((r) => r.data),
 
+  getImageUrl: (id: string, resolution = 180) =>
+    `${import.meta.env.VITE_API_URL}/exercises/${id}/image?resolution=${resolution}`,
+
   getBodyParts: () =>
     client.get<string[]>('/exercises/body-parts').then((r) => r.data),
 
