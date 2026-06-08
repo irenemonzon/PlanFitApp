@@ -5,6 +5,7 @@ export interface ExerciseFilters {
   bodyPart?: string;
   equipment?: string;
   target?: string;
+  difficulty?: string;
   search?: string;
   limit?: number;
   offset?: number;

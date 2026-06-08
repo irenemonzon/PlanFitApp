@@ -2,8 +2,8 @@ import * as exerciseDb from '../services/exerciseDb.service.js';
 import { notFound } from '../utils/errors.js';
 
 export async function listExercises(req, res) {
-  const { bodyPart, equipment, target, search, limit, offset } = req.query;
-  const exercises = await exerciseDb.listExercises({ bodyPart, equipment, target, search, limit, offset });
+  const { bodyPart, equipment, target, difficulty, search, limit, offset } = req.query;
+  const exercises = await exerciseDb.listExercises({ bodyPart, equipment, target, difficulty, search, limit, offset });
   res.json(exercises);
 }
 

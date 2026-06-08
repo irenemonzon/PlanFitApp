@@ -9,14 +9,14 @@ export default function ExercisesPage() {
   const [bodyPart, setBodyPart] = useState('');
   const [equipment, setEquipment] = useState('');
   const [target, setTarget] = useState('');
-  const [search, setSearch] = useState('');
+  const [difficulty, setDifficulty] = useState('');
   const [selected, setSelected] = useState<Exercise | null>(null);
 
   const filters = {
     bodyPart: bodyPart || undefined,
     equipment: equipment || undefined,
     target: target || undefined,
-    search: search || undefined,
+    difficulty: difficulty || undefined,
   };
 
   const { data: exercises, isLoading, isError } = useExercises(filters);
@@ -25,7 +25,7 @@ export default function ExercisesPage() {
   const { data: targets = [] } = useTargets();
 
   function resetFilters() {
-    setBodyPart(''); setEquipment(''); setTarget(''); setSearch('');
+    setBodyPart(''); setEquipment(''); setTarget(''); setDifficulty('');
   }
 
   return (
@@ -33,8 +33,6 @@ export default function ExercisesPage() {
       <h1 className="text-3xl font-bold mb-6">Exercises</h1>
 
       <ExerciseFilters
-        search={search}
-        onSearchChange={setSearch}
         bodyPart={bodyPart}
         onBodyPartChange={setBodyPart}
         bodyParts={bodyParts}
@@ -44,6 +42,8 @@ export default function ExercisesPage() {
         target={target}
         onTargetChange={setTarget}
         targets={targets}
+        difficulty={difficulty}
+        onDifficultyChange={setDifficulty}
         onReset={resetFilters}
       />
 

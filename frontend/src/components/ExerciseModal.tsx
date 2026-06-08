@@ -15,7 +15,7 @@ export function ExerciseModal({ exercise, onClose }: { exercise: Exercise; onClo
         <img
           src={exercisesApi.getImageUrl(exercise.id, 360)}
           alt={exercise.name}
-          className="w-full h-56 object-cover bg-gray-100 rounded-t-2xl"
+          className="w-full h-56 object-contain bg-gray-100 rounded-t-2xl"
         />
         <div className="p-6">
           {/* Header */}

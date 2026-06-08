@@ -117,7 +117,7 @@ router.get('/:id', ctrl.getExercise);
  * /exercises:
  *   get:
  *     summary: Browse and search exercises
- *     description: Returns exercises from the catalog. You can narrow the list down by body part, equipment, target muscle, or a free-text search, and page through results. Leave all filters out to get the full catalog.
+ *     description: Returns exercises from the catalog. You can narrow the list down by body part, equipment, target muscle, difficulty, or a free-text search, and page through results. Leave all filters out to get the full catalog.
  *     tags: [Exercises]
  *     parameters:
  *       - in: query
@@ -132,6 +132,10 @@ router.get('/:id', ctrl.getExercise);
  *         name: target
  *         schema: { type: string }
  *         description: Only show exercises that target this muscle (e.g. "biceps").
+ *       - in: query
+ *         name: difficulty
+ *         schema: { type: string, enum: [beginner, intermediate, advanced] }
+ *         description: Only show exercises at this difficulty level (e.g. "beginner").
  *       - in: query
  *         name: search
  *         schema: { type: string }

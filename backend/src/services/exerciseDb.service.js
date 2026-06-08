@@ -21,7 +21,7 @@ async function call(fn) {
   }
 }
 
-export async function listExercises({ bodyPart, equipment, target, search, limit = 0, offset = 0 }) {
+export async function listExercises({ bodyPart, equipment, target, difficulty, search, limit = 0, offset = 0 }) {
   return call(async () => {
     let url = '/exercises';
     if (bodyPart) url = `/exercises/bodyPart/${encodeURIComponent(bodyPart)}`;
@@ -34,6 +34,7 @@ export async function listExercises({ bodyPart, equipment, target, search, limit
     if (bodyPart) results = results.filter((e) => e.bodyPart === bodyPart);
     if (equipment) results = results.filter((e) => e.equipment === equipment);
     if (target) results = results.filter((e) => e.target === target);
+    if (difficulty) results = results.filter((e) => e.difficulty === difficulty);
     if (search) {
       const q = search.toLowerCase();
       results = results.filter((e) => e.name.toLowerCase().includes(q));
