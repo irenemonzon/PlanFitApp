@@ -14,6 +14,9 @@ export interface Exercise {
   target: string;
   equipment: string;
   gifUrl: string;
+  difficulty?: string;
+  description?: string;
+  category?: string;
   secondaryMuscles?: string[];
   instructions?: string[];
 }
