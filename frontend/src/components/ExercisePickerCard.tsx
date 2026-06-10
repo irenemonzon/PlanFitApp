@@ -1,26 +1,30 @@
 import { exercisesApi } from '../api/exercises';
-import { ExerciseDetailsList } from './ExerciseDetailsList';
 import type { Exercise } from '../types';
 
 export function ExercisePickerCard({ exercise, onAdd }: { exercise: Exercise; onAdd: (exercise: Exercise) => void }) {
   return (
-    <div className="border rounded-xl p-4 hover:shadow-md hover:border-indigo-300 transition flex flex-col">
-      <img
-        src={exercisesApi.getImageUrl(exercise.id)}
-        alt={exercise.name}
-        loading="lazy"
-        className="w-full h-36 object-contain rounded-lg bg-gray-100 mb-3"
-      />
-      <p className="font-semibold capitalize text-sm mb-2 leading-snug">{exercise.name}</p>
-      <div className="flex-1">
-        <ExerciseDetailsList exercise={exercise} />
+    <div className="bg-white border border-gray-200 rounded-xl overflow-hidden flex flex-col hover:shadow-md hover:border-indigo-300 transition-all">
+      <div className="bg-gray-50 h-32 overflow-hidden">
+        <img
+          src={exercisesApi.getImageUrl(exercise.id)}
+          alt={exercise.name}
+          loading="lazy"
+          className="w-full h-full object-contain"
+        />
       </div>
-      <button
-        onClick={() => onAdd(exercise)}
-        className="mt-3 w-full bg-indigo-600 text-white text-sm rounded px-3 py-1.5 hover:bg-indigo-700 transition"
-      >
-        + Add to routine
-      </button>
+      <div className="p-3 flex flex-col flex-1">
+        <p className="font-semibold capitalize text-sm text-gray-900 leading-snug mb-1.5">{exercise.name}</p>
+        <div className="flex flex-wrap gap-1 flex-1 mb-3">
+          <span className="text-xs bg-indigo-50 text-indigo-700 rounded-full px-2 py-0.5 capitalize">{exercise.bodyPart}</span>
+          <span className="text-xs bg-gray-100 text-gray-500 rounded-full px-2 py-0.5 capitalize">{exercise.equipment}</span>
+        </div>
+        <button
+          onClick={() => onAdd(exercise)}
+          className="w-full bg-indigo-600 text-white text-xs font-medium rounded-lg px-3 py-2 hover:bg-indigo-700 transition-colors"
+        >
+          + Add to routine
+        </button>
+      </div>
     </div>
   );
 }

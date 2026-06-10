@@ -30,43 +30,59 @@ export default function ExercisesPage() {
 
   return (
     <div className="p-6 max-w-6xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6">Exercises</h1>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-gray-900">Exercises</h1>
+        <p className="text-sm text-gray-500 mt-1">Browse and filter the full exercise catalog</p>
+      </div>
 
       <ExerciseFilters
-        bodyPart={bodyPart}
-        onBodyPartChange={setBodyPart}
-        bodyParts={bodyParts}
-        equipment={equipment}
-        onEquipmentChange={setEquipment}
-        equipmentList={equipmentList}
-        target={target}
-        onTargetChange={setTarget}
-        targets={targets}
-        difficulty={difficulty}
-        onDifficultyChange={setDifficulty}
+        bodyPart={bodyPart} onBodyPartChange={setBodyPart} bodyParts={bodyParts}
+        equipment={equipment} onEquipmentChange={setEquipment} equipmentList={equipmentList}
+        target={target} onTargetChange={setTarget} targets={targets}
+        difficulty={difficulty} onDifficultyChange={setDifficulty}
         onReset={resetFilters}
       />
 
-      {/* Detail modal */}
       {selected && <ExerciseModal exercise={selected} onClose={() => setSelected(null)} />}
 
-      {/* States */}
-      {isLoading && <p className="text-gray-500">Loading exercises…</p>}
-      {isError && <p className="text-red-500">Failed to load exercises. Check that the backend is running.</p>}
+      {isLoading && (
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+          {Array.from({ length: 20 }).map((_, i) => (
+            <div key={i} className="bg-white border border-gray-200 rounded-xl overflow-hidden animate-pulse">
+              <div className="h-40 bg-gray-100" />
+              <div className="p-3 space-y-2">
+                <div className="h-3 bg-gray-100 rounded w-3/4" />
+                <div className="h-3 bg-gray-100 rounded w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
-      {/* Grid */}
+      {isError && (
+        <div className="text-center py-16 text-gray-400">
+          <p className="text-lg font-medium text-red-500">Failed to load exercises</p>
+          <p className="text-sm mt-1">Check that the backend is running.</p>
+        </div>
+      )}
+
       {exercises && (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {exercises.length === 0 && (
-              <p className="col-span-full text-gray-500">No exercises found.</p>
-            )}
-            {exercises.map((ex) => (
-              <ExerciseCard key={ex.id} exercise={ex} onSelect={setSelected} />
-            ))}
-          </div>
-
-          <p className="text-xs text-gray-400 mt-4 text-center">{exercises.length} exercises</p>
+          {exercises.length === 0 ? (
+            <div className="text-center py-16 text-gray-400">
+              <p className="text-lg font-medium">No exercises found</p>
+              <p className="text-sm mt-1">Try adjusting your filters.</p>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                {exercises.map((ex) => (
+                  <ExerciseCard key={ex.id} exercise={ex} onSelect={setSelected} />
+                ))}
+              </div>
+              <p className="text-xs text-gray-400 mt-6 text-center">{exercises.length} exercises</p>
+            </>
+          )}
         </>
       )}
     </div>

@@ -13,7 +13,7 @@ export function CreateRoutineForm({ onCreate, isPending }: { onCreate: (name: st
   return (
     <div className="flex gap-2 mb-6">
       <input
-        className="border rounded px-3 py-2 flex-1 text-sm"
+        className="flex-1 border border-gray-200 rounded-lg px-4 py-2.5 text-sm bg-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition"
         placeholder="New routine name…"
         value={name}
         onChange={(e) => setName(e.target.value)}
@@ -22,9 +22,9 @@ export function CreateRoutineForm({ onCreate, isPending }: { onCreate: (name: st
       <button
         onClick={handleSubmit}
         disabled={isPending || !name.trim()}
-        className="bg-indigo-600 text-white px-4 py-2 rounded text-sm disabled:opacity-50 hover:bg-indigo-700"
+        className="bg-indigo-600 text-white px-5 py-2.5 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
       >
-        Create
+        {isPending ? 'Creating…' : 'Create'}
       </button>
     </div>
   );
