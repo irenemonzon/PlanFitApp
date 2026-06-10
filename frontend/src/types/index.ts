@@ -38,23 +38,3 @@ export interface Routine {
   createdAt: string;
   exercises: RoutineExercise[];
 }
-
-export interface RecommendedExercise {
-  exercise_id: string;
-  exercise_name: string;
-  body_part: string;
-  target: string;
-  equipment: string;
-  sets: number;
-  reps: number;
-  rest_seconds: number;
-  position: number;
-}
-
-export interface Recommendation {
-  name: string;
-  level: string;
-  goal: string;
-  days_per_week: number;
-  exercises: RecommendedExercise[];
-}

@@ -32,10 +32,3 @@ export const patchRoutineExerciseSchema = z.object({
   rest_seconds: z.number().int().nonnegative().optional(),
   position: z.number().int().nonnegative().optional(),
 }).strict();
-
-export const recommendationSchema = z.object({
-  level: levelEnum.optional(),
-  goal: goalEnum.optional(),
-  equipment: z.array(z.string()).optional(),
-  days_per_week: z.number().int().min(1).max(7).optional(),
-});

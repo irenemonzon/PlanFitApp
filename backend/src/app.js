@@ -11,7 +11,6 @@ import exerciseImagesRouter from './routes/exercise-images.routes.js';
 import exercisesRouter from './routes/exercises.routes.js';
 import profileRouter from './routes/profile.routes.js';
 import routinesRouter from './routes/routines.routes.js';
-import recommendationsRouter from './routes/recommendations.routes.js';
 
 const app = express();
 
@@ -31,7 +30,6 @@ app.use(currentUser);
 app.use('/api/exercises', exercisesRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/routines', routinesRouter);
-app.use('/api/recommendations', recommendationsRouter);
 
 app.use(errorHandler);
 
