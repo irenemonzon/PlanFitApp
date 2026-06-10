@@ -37,6 +37,7 @@ export function RoutineExerciseEntryCard({ exercise, onRemove }: { exercise: Rou
           {exercise.sets} sets · {exercise.reps} reps · {exercise.restSeconds}s rest
         </p>
         <button
+          type="button"
           onClick={onRemove}
           className="mt-auto w-full border border-red-200 text-red-500 text-xs font-medium rounded-lg px-3 py-1.5 hover:bg-red-50 transition-colors"
         >

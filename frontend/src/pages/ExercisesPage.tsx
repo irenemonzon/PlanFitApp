@@ -5,18 +5,18 @@ import { ExerciseCard } from '../components/ExerciseCard';
 import { ExerciseModal } from '../components/ExerciseModal';
 import type { Exercise } from '../types';
 
+type FilterState = { bodyPart: string; equipment: string; target: string; difficulty: string };
+const EMPTY_FILTERS: FilterState = { bodyPart: '', equipment: '', target: '', difficulty: '' };
+
 export default function ExercisesPage() {
-  const [bodyPart, setBodyPart] = useState('');
-  const [equipment, setEquipment] = useState('');
-  const [target, setTarget] = useState('');
-  const [difficulty, setDifficulty] = useState('');
+  const [filterState, setFilterState] = useState<FilterState>(EMPTY_FILTERS);
   const [selected, setSelected] = useState<Exercise | null>(null);
 
   const filters = {
-    bodyPart: bodyPart || undefined,
-    equipment: equipment || undefined,
-    target: target || undefined,
-    difficulty: difficulty || undefined,
+    bodyPart: filterState.bodyPart || undefined,
+    equipment: filterState.equipment || undefined,
+    target: filterState.target || undefined,
+    difficulty: filterState.difficulty || undefined,
   };
 
   const { data: exercises, isLoading, isError } = useExercises(filters);
@@ -24,8 +24,8 @@ export default function ExercisesPage() {
   const { data: equipmentList = [] } = useEquipment();
   const { data: targets = [] } = useTargets();
 
-  function resetFilters() {
-    setBodyPart(''); setEquipment(''); setTarget(''); setDifficulty('');
+  function setFilter(key: keyof FilterState, value: string) {
+    setFilterState((prev) => ({ ...prev, [key]: value }));
   }
 
   return (
@@ -36,11 +36,11 @@ export default function ExercisesPage() {
       </div>
 
       <ExerciseFilters
-        bodyPart={bodyPart} onBodyPartChange={setBodyPart} bodyParts={bodyParts}
-        equipment={equipment} onEquipmentChange={setEquipment} equipmentList={equipmentList}
-        target={target} onTargetChange={setTarget} targets={targets}
-        difficulty={difficulty} onDifficultyChange={setDifficulty}
-        onReset={resetFilters}
+        bodyPart={filterState.bodyPart} onBodyPartChange={(v) => setFilter('bodyPart', v)} bodyParts={bodyParts}
+        equipment={filterState.equipment} onEquipmentChange={(v) => setFilter('equipment', v)} equipmentList={equipmentList}
+        target={filterState.target} onTargetChange={(v) => setFilter('target', v)} targets={targets}
+        difficulty={filterState.difficulty} onDifficultyChange={(v) => setFilter('difficulty', v)}
+        onReset={() => setFilterState(EMPTY_FILTERS)}
       />
 
       {selected && <ExerciseModal exercise={selected} onClose={() => setSelected(null)} />}

@@ -118,4 +118,5 @@ src/
 
  ## deploy
 
- Do not pushed nothing to githut repo without autorization
+ Do not pushed  or commint nothing to githut repo without autorization
+ 

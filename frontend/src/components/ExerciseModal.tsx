@@ -4,14 +4,14 @@ import { Badge } from './Badge';
 
 export function ExerciseModal({ exercise, onClose }: { exercise: Exercise; onClose: () => void }) {
   return (
-    <div
-      className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4 backdrop-blur-sm"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <button
+        type="button"
+        aria-label="Close modal"
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={onClose}
+      />
+      <div className="relative bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl">
         <div className="relative bg-gray-50 rounded-t-2xl overflow-hidden">
           <img
             src={exercisesApi.getImageUrl(exercise.id, 360)}
@@ -19,6 +19,7 @@ export function ExerciseModal({ exercise, onClose }: { exercise: Exercise; onClo
             className="w-full h-56 object-contain"
           />
           <button
+            type="button"
             onClick={onClose}
             className="absolute top-3 right-3 w-8 h-8 flex items-center justify-center bg-white/80 hover:bg-white rounded-full text-gray-600 hover:text-gray-900 transition-colors shadow-sm"
           >
@@ -52,7 +53,7 @@ export function ExerciseModal({ exercise, onClose }: { exercise: Exercise; onClo
               <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">Instructions</p>
               <ol className="space-y-3">
                 {exercise.instructions.map((step, i) => (
-                  <li key={i} className="flex gap-3 text-sm text-gray-700">
+                  <li key={step || i} className="flex gap-3 text-sm text-gray-700">
                     <span className="flex-shrink-0 w-5 h-5 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold mt-0.5">
                       {i + 1}
                     </span>

@@ -1,9 +1,14 @@
 import { useExercise } from '../hooks/useExercises';
 import { ExerciseCard } from './ExerciseCard';
-import type { Exercise } from '../types';
+import type { Exercise, RoutineExercise } from '../types';
 
-export function RoutineExerciseCard({ exerciseId, onSelect }: { exerciseId: string; onSelect: (exercise: Exercise) => void }) {
-  const { data: exercise, isLoading } = useExercise(exerciseId);
+interface Props {
+  routineExercise: RoutineExercise;
+  onSelect: (exercise: Exercise) => void;
+}
+
+export function RoutineExerciseCard({ routineExercise, onSelect }: Props) {
+  const { data: exercise, isLoading } = useExercise(routineExercise.exerciseId);
 
   if (isLoading || !exercise) {
     return (
@@ -14,5 +19,12 @@ export function RoutineExerciseCard({ exerciseId, onSelect }: { exerciseId: stri
     );
   }
 
-  return <ExerciseCard exercise={exercise} onSelect={onSelect} />;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <ExerciseCard exercise={exercise} onSelect={onSelect} />
+      <p className="text-xs font-medium text-gray-500 px-1">
+        {routineExercise.sets} sets · {routineExercise.reps} reps · {routineExercise.restSeconds}s rest
+      </p>
+    </div>
+  );
 }

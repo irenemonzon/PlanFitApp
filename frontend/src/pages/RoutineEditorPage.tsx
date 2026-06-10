@@ -40,6 +40,7 @@ export default function RoutineEditorPage() {
   return (
     <div className="p-6 max-w-2xl mx-auto">
       <button
+        type="button"
         onClick={() => navigate('/routines')}
         className="inline-flex items-center gap-1.5 text-sm text-indigo-600 hover:text-indigo-800 font-medium mb-5 transition-colors"
       >
@@ -69,6 +70,7 @@ export default function RoutineEditorPage() {
       )}
 
       <button
+        type="button"
         onClick={() => setShowPicker(!showPicker)}
         className={`px-5 py-2.5 rounded-lg text-sm font-medium transition-colors ${
           showPicker
@@ -83,6 +85,7 @@ export default function RoutineEditorPage() {
         <div className="mt-4 bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
           <div className="flex flex-wrap gap-2 mb-4">
             <input
+              aria-label="Search exercises"
               className="border border-gray-200 rounded-lg px-3 py-2 text-sm flex-1 min-w-40 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
               placeholder="Search exercises…"
               value={search}

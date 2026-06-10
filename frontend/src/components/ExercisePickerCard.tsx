@@ -19,6 +19,7 @@ export function ExercisePickerCard({ exercise, onAdd }: { exercise: Exercise; on
           <span className="text-xs bg-gray-100 text-gray-500 rounded-full px-2 py-0.5 capitalize">{exercise.equipment}</span>
         </div>
         <button
+          type="button"
           onClick={() => onAdd(exercise)}
           className="w-full bg-indigo-600 text-white text-xs font-medium rounded-lg px-3 py-2 hover:bg-indigo-700 transition-colors"
         >

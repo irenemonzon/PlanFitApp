@@ -24,6 +24,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
             Edit
           </Link>
           <button
+            type="button"
             onClick={onDelete}
             className="px-3 py-1.5 text-xs font-medium text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors"
           >
@@ -35,7 +36,7 @@ export function RoutineCard({ routine, onDelete }: { routine: Routine; onDelete:
       {routine.exercises.length > 0 && (
         <div className="border-t border-gray-100 px-5 py-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
           {routine.exercises.map((ex) => (
-            <RoutineExerciseCard key={ex.id} exerciseId={ex.exerciseId} onSelect={setSelected} />
+            <RoutineExerciseCard key={ex.id} routineExercise={ex} onSelect={setSelected} />
           ))}
         </div>
       )}

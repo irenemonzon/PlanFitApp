@@ -4,9 +4,10 @@ import type { Exercise } from '../types';
 
 export function ExerciseCard({ exercise, onSelect }: { exercise: Exercise; onSelect: (exercise: Exercise) => void }) {
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onSelect(exercise)}
-      className="bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-300 transition-all duration-200 group"
+      className="bg-white border border-gray-200 rounded-xl overflow-hidden cursor-pointer hover:shadow-lg hover:-translate-y-0.5 hover:border-indigo-300 transition-all duration-200 group w-full text-left"
     >
       <div className="bg-gray-50 h-40 overflow-hidden flex items-center justify-center">
         <img
@@ -20,6 +21,6 @@ export function ExerciseCard({ exercise, onSelect }: { exercise: Exercise; onSel
         <p className="font-semibold capitalize text-sm text-gray-900 leading-snug mb-2">{exercise.name}</p>
         <ExerciseDetailsList exercise={exercise} />
       </div>
-    </div>
+    </button>
   );
 }

@@ -17,7 +17,7 @@ const app = express();
 app.use(cors({ origin: env.CORS_ORIGIN }));
 app.use(express.json());
 
-// Public — no auth required
+
 app.use('/api/health', healthRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/exercises', exerciseImagesRouter);
@@ -26,7 +26,7 @@ app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // Auth gate
 app.use(currentUser);
 
-// Protected
+
 app.use('/api/exercises', exercisesRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/routines', routinesRouter);

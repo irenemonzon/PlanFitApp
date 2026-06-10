@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { routinesApi, type CreateRoutinePayload, type AddExercisePayload, type PatchExercisePayload } from '../api/routines';
+import { routinesApi, type CreateRoutinePayload, type AddExercisePayload } from '../api/routines';
 
 export function useRoutines() {
   return useQuery({ queryKey: ['routines'], queryFn: routinesApi.list, staleTime: 0 });
@@ -17,14 +17,6 @@ export function useCreateRoutine() {
   });
 }
 
-export function usePatchRoutine(id: number) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (data: { name: string }) => routinesApi.patch(id, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['routines'] }),
-  });
-}
-
 export function useDeleteRoutine() {
   const qc = useQueryClient();
   return useMutation({
@@ -37,15 +29,6 @@ export function useAddExercise(routineId: number) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (data: AddExercisePayload) => routinesApi.addExercise(routineId, data),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['routines', routineId] }),
-  });
-}
-
-export function usePatchExercise(routineId: number) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: ({ rowId, data }: { rowId: number; data: PatchExercisePayload }) =>
-      routinesApi.patchExercise(routineId, rowId, data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['routines', routineId] }),
   });
 }
