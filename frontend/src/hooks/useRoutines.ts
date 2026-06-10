@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { routinesApi, type CreateRoutinePayload, type AddExercisePayload, type PatchExercisePayload } from '../api/routines';
 
 export function useRoutines() {
-  return useQuery({ queryKey: ['routines'], queryFn: routinesApi.list });
+  return useQuery({ queryKey: ['routines'], queryFn: routinesApi.list, staleTime: 0 });
 }
 
 export function useRoutine(id: number) {

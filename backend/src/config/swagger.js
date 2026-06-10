@@ -13,6 +13,7 @@ const options = {
         "There is one demo user (id 1) — no login is needed yet.",
     },
     servers: [{ url: `http://localhost:${env.PORT}/api`, description: 'Local server' }],
+    security: [{ BearerAuth: [] }],
     components: {
       schemas: {
         Error: {
@@ -126,7 +127,19 @@ const options = {
           description: "The row id of the exercise inside the routine (not ExerciseDB's exercise id).",
         },
       },
+      securitySchemes: {
+        BearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'UUID',
+          description: 'Get a token via POST /auth/token, then paste it here (without the "Bearer " prefix).',
+        },
+      },
       responses: {
+        Unauthorized: {
+          description: 'Missing or invalid API key.',
+          content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' }, example: { error: 'unauthorized', message: 'Invalid API key' } } },
+        },
         NotFound: {
           description: "The thing you asked for does not exist, or does not belong to you.",
           content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' }, example: { error: 'not_found', message: 'Routine not found' } } },

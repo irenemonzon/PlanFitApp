@@ -15,5 +15,8 @@ export const notFound = (message = 'Resource not found') =>
 export const unprocessable = (message, code = 'unprocessable') =>
   new AppError(422, code, message);
 
+export const unauthorized = (message = 'Unauthorized') =>
+  new AppError(401, 'unauthorized', message);
+
 export const badGateway = (message = 'Upstream service failed') =>
   new AppError(502, 'exercisedb_failed', message);

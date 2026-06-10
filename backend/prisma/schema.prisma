@@ -12,6 +12,7 @@ model User {
   level           String
   goal            String
   equipmentAccess String[]
+  apiKey          String    @unique @default(uuid())
   createdAt       DateTime  @default(now())
   routines        Routine[]
 }
